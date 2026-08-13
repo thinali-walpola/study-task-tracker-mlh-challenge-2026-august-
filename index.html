@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Study Task Tracker</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="max-w-2xl mx-auto px-4 py-10">
+
+        <h1 class="text-4xl font-bold text-center text-gray-800">
+            Study Task Tracker
+        </h1>
+
+        <p class="text-center text-gray-500 mt-2">
+            Keep track of your learning goals
+        </p>
+
+        <div class="bg-white p-6 rounded-xl shadow-md mt-8">
+
+            <div class="flex gap-2">
+
+                <input
+                    id="taskInput"
+                    type="text"
+                    placeholder="Enter a study task..."
+                    class="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                >
+
+                <button
+                    onclick="addTask()"
+                    class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+                >
+                    Add
+                </button>
+
+            </div>
+
+            <div class="flex justify-between mt-6 text-sm text-gray-600">
+                <span>Total: <b id="totalTasks">0</b></span>
+                <span>Completed: <b id="completedTasks">0</b></span>
+            </div>
+
+            <ul id="taskList" class="mt-5 space-y-3"></ul>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let tasks = [];
+
+        function addTask() {
+
+            const input = document.getElementById("taskInput");
+
+            const taskText = input.value.trim();
+
+            if (taskText === "") {
+                return;
+            }
+
+            tasks.push({
+                text: taskText,
+                completed: false
+            });
+
+            input.value = "";
+
+            displayTasks();
+        }
+
+
+        function displayTasks() {
+
+            const taskList = document.getElementById("taskList");
+
+            taskList.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+
+                const li = document.createElement("li");
+
+                li.className =
+                    "flex items-center justify-between bg-gray-50 p-4 rounded-lg border";
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-3">
+
+                        <input
+                            type="checkbox"
+                            ${task.completed ? "checked" : ""}
+                            onchange="toggleTask(${index})"
+                            class="w-5 h-5"
+                        >
+
+                        <span class="${task.completed
+                            ? "line-through text-gray-400"
+                            : "text-gray-700"}">
+                            ${task.text}
+                        </span>
+
+                    </div>
+
+                    <button
+                        onclick="deleteTask(${index})"
+                        class="text-red-500 hover:text-red-700"
+                    >
+                        Delete
+                    </button>
+                `;
+
+                taskList.appendChild(li);
+            });
+
+            updateStats();
+        }
+
+
+        function toggleTask(index) {
+
+            tasks[index].completed = !tasks[index].completed;
+
+            displayTasks();
+        }
+
+
+        function deleteTask(index) {
+
+            tasks.splice(index, 1);
+
+            displayTasks();
+        }
+
+
+        function updateStats() {
+
+            document.getElementById("totalTasks").textContent =
+                tasks.length;
+
+            const completed = tasks.filter(
+                task => task.completed
+            ).length;
+
+            document.getElementById("completedTasks").textContent =
+                completed;
+        }
+
+    </script>
+
+</body>
+</html>
